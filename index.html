@@ -129,20 +129,21 @@
     .cameo-layout h2 { margin: 0 0 20px; color: var(--night); font-size: clamp(2.4rem, 5vw, 4.7rem); font-weight: 500; }
     .cameo-layout p { color: #45616e; font-size: 1.12rem; }
     .peek-button { border: 0; border-radius: 999px; padding: 13px 20px; background: var(--berry); color: white; font: inherit; font-weight: 900; cursor: pointer; }
-    .cameo-card { position: relative; min-height: 410px; overflow: hidden; border-radius: 50% 50% 30px 30px; background: white; box-shadow: var(--shadow); transform: translateY(36%); opacity: .25; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s ease; }
-    .cameo-card.is-visible { transform: translateY(0); opacity: 1; }
-    .cameo-card img { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; filter: sepia(.1) hue-rotate(155deg) saturate(.72); }
-    .cameo-label { position: absolute; inset: auto 18px 18px; padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.9); color: var(--night); font-weight: 900; backdrop-filter: blur(8px); }
-    #floating-fietje { position: fixed; z-index: 20; right: clamp(8px,2vw,24px); bottom: -34px; width: min(230px,42vw); max-height: 320px; object-fit: contain; opacity: 0; pointer-events: none; transform: translateY(115%) rotate(2deg); transform-origin: 50% 100%; filter: sepia(.18) hue-rotate(155deg) saturate(.8) drop-shadow(0 12px 16px rgba(9,37,55,.24)); }
-    #floating-fietje.is-visiting { animation: fietje-visit 6.4s cubic-bezier(.2,.8,.2,1) forwards; }
-    @keyframes fietje-visit {
-      0% { opacity: 0; transform: translateY(115%) rotate(3deg); }
-      12% { opacity: 1; transform: translateY(5%) rotate(-2deg); }
-      23% { transform: translateY(0) rotate(2deg); }
-      32% { transform: translateY(3%) rotate(-1deg); }
-      78% { opacity: 1; transform: translateY(2%) rotate(1deg); }
-      100% { opacity: 0; transform: translateY(112%) rotate(4deg); }
+    .cameo-card {
+      --fietje-size: min(330px, 85%);
+      position: relative; min-height: clamp(260px, 31vw, 390px); overflow: hidden;
+      border-radius: 30px; border: 1px solid #d6e5e8;
+      background: radial-gradient(ellipse at 75% 124%, #fffef9 0 49%, transparent 49.5%), linear-gradient(160deg, #d9e8ef, #f8fbf8);
     }
+    #floating-fietje {
+      --fietje-size: clamp(140px, 26vw, 235px);
+      position: fixed; z-index: 20; inset: auto 0 0 auto;
+      width: var(--fietje-size); height: calc(var(--fietje-size) + 30px);
+      overflow: hidden; pointer-events: none;
+    }
+    .fietje-figure { position: absolute; right: 0; bottom: -5px; width: var(--fietje-size); transform: translateX(110%); }
+    .fietje-figure canvas { position: relative; display: block; width: 100%; height: auto; }
+    .fietje-shadow { position: absolute; left: 34%; bottom: 8.5%; width: 43%; height: 4%; border-radius: 50%; background: #647d8e; filter: blur(5px); opacity: .13; }
     footer { padding: 45px 0; background: #0c243b; color: #c9dde2; }
     .footer-row { display: flex; justify-content: space-between; gap: 28px; align-items: center; flex-wrap: wrap; }
     .footer-row p { margin: 0; }
@@ -157,7 +158,7 @@
       .section-head, .cameo-layout { gap: 30px; }
       .story-card { min-height: 430px; }
       section { padding: 76px 0; }
-      .cameo-card { min-height: 340px; }
+      .cameo-card { --fietje-size: min(250px, 82%); }
       .book-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
       .book-cover { min-height: 245px; padding: 12px; }
       .book-cover img { height: 220px; }
@@ -253,17 +254,18 @@
           <p class="eyebrow" data-copy="psst">Psst … wer war das?</p>
           <h2 id="cameo-title" data-copy="cameoTitle">Ein kleiner Gast schaut schon vorbei</h2>
           <p data-copy="cameoText">Fietje gehört noch nicht auf die große Winterbühne. Aber neugierig ist er trotzdem – und vielleicht entdeckt man ihn ab und zu am Rand.</p>
-          <button class="peek-button" type="button" aria-controls="cameo-card" aria-expanded="false" data-copy="peek">Überraschung zeigen</button>
+          <button class="peek-button" type="button" aria-controls="cameo-card" aria-expanded="false" data-copy="peek" disabled>Überraschung zeigen</button>
         </div>
-        <div class="cameo-card" id="cameo-card" aria-hidden="true">
-          <img src="assets/fietje-cameo.webp" alt="Fietje versteckt sich mit zwei Geschenken">
-          <div class="cameo-label" data-copy="cameoLabel">Nur ein kurzer Besuch …</div>
+        <div class="cameo-card" id="cameo-card" role="img" aria-label="Fietje mit Winterschal" aria-hidden="true">
+          <div class="fietje-figure"><div class="fietje-shadow"></div><canvas width="352" height="352"></canvas></div>
         </div>
       </div>
     </section>
   </main>
 
-  <img id="floating-fietje" src="assets/fietje-cameo.webp" alt="" aria-hidden="true">
+  <div id="floating-fietje" aria-hidden="true" hidden>
+    <div class="fietje-figure"><div class="fietje-shadow"></div><canvas width="352" height="352"></canvas></div>
+  </div>
 
   <footer>
     <div class="wrap footer-row">
@@ -331,13 +333,17 @@
     const translatable = document.querySelectorAll("[data-copy]");
     const peekButton = document.querySelector(".peek-button");
     const cameo = document.querySelector(".cameo-card");
+    function updateFietjeButton() {
+      peekButton.textContent = peekButton.getAttribute("aria-expanded") === "true" ? copy[activeLang].hide : copy[activeLang].peek;
+    }
 
     function setLanguage(lang) {
       activeLang = lang;
       document.documentElement.lang = lang;
       translatable.forEach((el) => { const key = el.dataset.copy; if (copy[lang][key]) el.textContent = copy[lang][key]; });
       langButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === lang)));
-      peekButton.textContent = cameo.classList.contains("is-visible") ? copy[lang].hide : copy[lang].peek;
+      updateFietjeButton();
+      cameo.setAttribute("aria-label", {de: "Fietje mit Winterschal", en: "Fietje in a winter scarf", es: "Fietje con bufanda de invierno"}[lang]);
       renderLibrary(lang);
       const suffix = lang === "en" ? "-en" : lang === "es" ? "-es" : "";
       document.getElementById("privacy-link").href = `${libraryBase}datenschutz${suffix}.html`;
@@ -356,12 +362,7 @@
       bakeryLink.href = `${libraryBase}backstube/${lang}/index.html`;
     }
     langButtons.forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
-    peekButton.addEventListener("click", () => {
-      const visible = cameo.classList.toggle("is-visible");
-      cameo.setAttribute("aria-hidden", String(!visible));
-      peekButton.setAttribute("aria-expanded", String(visible));
-      peekButton.textContent = visible ? copy[activeLang].hide : copy[activeLang].peek;
-    });
+    peekButton.addEventListener("fietje-visibility", updateFietjeButton);
     const requestedLanguage = new URLSearchParams(location.search).get("lang")?.toLowerCase();
     setLanguage(["de", "en", "es"].includes(requestedLanguage) ? requestedLanguage : "de");
     const legacySection = {
@@ -373,23 +374,8 @@
       location.replace(`${libraryBase}buchwelt.html${location.search}${location.hash}`);
     }
 
-    const floatingFietje = document.getElementById("floating-fietje");
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      let visits = 0;
-      try { visits = Math.min(3, Number(sessionStorage.getItem("cbw_fietje_winter_visits")) || 0); } catch (error) {}
-      const visit = () => {
-        if (visits >= 3 || document.hidden) return;
-        visits += 1;
-        try { sessionStorage.setItem("cbw_fietje_winter_visits", String(visits)); } catch (error) {}
-        floatingFietje.classList.remove("is-visiting");
-        void floatingFietje.offsetWidth;
-        floatingFietje.classList.add("is-visiting");
-      };
-      if (visits < 3) window.setTimeout(visit, 4200);
-      if (visits < 2) window.setTimeout(visit, 30000);
-      if (visits < 1) window.setTimeout(visit, 65000);
-    }
   </script>
+  <script src="assets/fietje-winter.js" defer></script>
   <script>window.COZY_CONVERSION_ENDPOINT = "https://cozy-book-tracking.julie-creates09.workers.dev/event";</script>
   <script src="https://juliecreates09-hash.github.io/cozy-book-world/conversion-tracking/client.js" defer></script>
 </body>
