@@ -292,6 +292,10 @@
     };
     const libraryBase = "https://juliecreates09-hash.github.io/cozy-book-world/";
     const publishedBooks = [
+      {"lang":"de","group":"Großmama erzählt · Taschenbuch","asin":"B0HY6J1RG4","title":"Väterchen Frost – Das Versprechen im Winterwald (6–8 Jahre)","sample":"frost_age_c_de","cover":"covers/B0HY6J1RG4.webp","amazon":"https://www.amazon.de/dp/B0HY6J1RG4"},
+      {"lang":"en","group":"Grandma Tells Stories · Paperback","asin":"B0HY6CXRXR","title":"Father Frost – The Promise in the Winter Forest (Ages 6–8)","sample":"frost_age_c_en","cover":"covers/B0HY6CXRXR.webp","amazon":"https://www.amazon.com/dp/B0HY6CXRXR"},
+      {"lang":"de","group":"Großmama erzählt · Kindle-E-Book","asin":"B0HY492TPB","title":"Väterchen Frost – Das Versprechen im Winterwald (9–12 Jahre)","sample":"frost_age_c_de","ebook":true,"cover":"covers/B0HY492TPB.webp","amazon":"https://www.amazon.de/dp/B0HY492TPB"},
+      {"lang":"en","group":"Grandma Tells Stories · Kindle eBook","asin":"B0HY49Z6FS","title":"Father Frost – The Promise in the Winter Forest (Ages 9–12)","sample":"frost_age_c_en","ebook":true,"cover":"covers/B0HY49Z6FS.webp","amazon":"https://www.amazon.com/dp/B0HY49Z6FS"},
       {lang:"de",group:"Großmama erzählt",asin:"B0HV2V2PV1",title:"Großmama erzählt vom heiligen Nikolaus – für Kinder von 4–5 Jahren",cover:"covers/B0HV2V2PV1.webp",amazon:"https://www.amazon.de/dp/B0HV2V2PV1",sample:"nikolaus_age_b_de"},
       {lang:"en",group:"Grandma Tells",asin:"B0HV2WXCZ1",title:"Grandma Tells the Story of Saint Nicholas – Ages 4–5",cover:"covers/B0HV2WXCZ1.webp",amazon:"https://www.amazon.com/dp/B0HV2WXCZ1",sample:"nikolaus_age_b_en"},
       {lang:"en",group:"Christmas Elf",asin:"B0HQ535DBR",title:"The Cheerful Adventures of the Christmas Elf",cover:"covers/elf_book2_en_pending.png",amazon:"https://www.amazon.com/dp/B0HQ535DBR",sample:"elf_book2_72_en"},
@@ -321,8 +325,8 @@
           <div class="book-cover"><img loading="lazy" src="${libraryBase}${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}"><span class="book-language">${book.lang.toUpperCase()}</span></div>
           <div class="book-body"><p class="book-group">${escapeHtml(book.group)}</p><h3>${escapeHtml(book.title)}</h3>
             <div class="book-actions">
-              <a class="book-action" data-conversion="preview" data-book-id="${escapeHtml(book.asin)}" href="${libraryBase}samples/previews/${escapeHtml(book.sample)}_blick_ins_buch.pdf" target="_blank" rel="noopener">${t.bookPreview}</a>
-              <a class="book-action sample" data-conversion="sample" data-book-id="${escapeHtml(book.asin)}" href="${libraryBase}samples/downloads/${escapeHtml(book.sample)}_ausmalbild_A4.pdf" target="_blank" rel="noopener">${t.freeSample}</a>
+              <a class="book-action" data-conversion="preview" data-book-id="${escapeHtml(book.asin)}" href="${book.ebook ? escapeHtml(book.amazon) : libraryBase + "samples/previews/" + escapeHtml(book.sample) + "_blick_ins_buch.pdf"}" target="_blank" rel="noopener">${book.ebook ? (lang === "de" ? "Leseprobe bei Amazon" : "Read sample on Amazon") : t.bookPreview}</a>
+              <a class="book-action sample" data-conversion="sample" data-book-id="${escapeHtml(book.asin)}" href="${libraryBase}samples/downloads/${escapeHtml(book.sample)}_ausmalbild_A4.pdf" target="_blank" rel="noopener">${book.ebook ? (lang === "de" ? "Gratis-Malbild zum Märchen" : "Free companion coloring page") : t.freeSample}</a>
               <a class="book-action amazon" data-conversion="amazon" data-book-id="${escapeHtml(book.asin)}" href="${escapeHtml(book.amazon)}" target="_blank" rel="noopener noreferrer">${t.amazon}</a>
             </div>
           </div>
@@ -380,3 +384,4 @@
   <script src="https://juliecreates09-hash.github.io/cozy-book-world/conversion-tracking/client.js" defer></script>
 </body>
 </html>
+
