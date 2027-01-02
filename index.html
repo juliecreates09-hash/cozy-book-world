@@ -172,6 +172,7 @@
       #floating-fietje { display: none; }
     }
   </style>
+<link rel="stylesheet" href="marketplaces.css?v=20270102-v2"><script src="marketplaces.js?v=20270102-v2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -230,6 +231,7 @@
           <p data-library-copy="libraryText">Alle verfügbaren Bücher an einem Ort – jeweils mit Blick ins Buch, kostenlosem Malbild und direktem Amazon-Link.</p>
         </div>
         <div class="library-status"><span data-library-copy="libraryHint">Die Auswahl folgt automatisch der gewählten Sprache.</span><strong id="library-count"></strong></div>
+        <div id="cbw-market-selector" class="cbw-market-selector"></div>
         <div class="book-grid" id="book-grid"></div>
       </div>
     </section>
@@ -286,9 +288,9 @@
       es: { navStories:"Historias",navDates:"Fechas",eyebrow:"La nueva temporada de invierno",heroTitle:"Cuando el invierno susurra historias",heroText:"Ded Moroz abre la puerta a bosques tranquilos, nieve brillante y cuentos entrañables para leer juntos.",discover:"Descubrir el mundo invernal",schedule:"Ver las publicaciones",chapter:"Un nuevo capítulo",introTitle:"Magia invernal antes de la primavera",introText:"Después de Navidad, Cozy Book World seguirá siendo invernal un poco más. Ded Moroz, Marja y Darja protagonizan aventuras llenas de valor, bondad y magia.",storyOneTitle:"El cuento invernal de Darja",storyOneText:"Una historia sobre el calor del corazón, el valor y la magia de compartir.",storyTwoTitle:"El copo de nieve de Marja",storyTwoText:"Un instante brillante que transforma el bosque invernal.",coming:"Muy pronto",datesTitle:"El invierno tiene su propio escenario",datesText:"Las primeras ediciones llegarán de forma escalonada, con espacio para cada idioma y una transición suave hacia las historias de primavera.",dateOneTitle:"AGE C · Alemán e inglés",dateOneText:"El comienzo invernal justo después de Navidad.",dateTwoTitle:"AGE D · Alemán e inglés",dateTwoText:"La versión más extensa para niños mayores.",dateThreeTitle:"Ediciones invernales en español",dateThreeText:"AGE C y AGE D completan el comienzo invernal.",psst:"Psst… ¿quién ha sido?",cameoTitle:"Un pequeño invitado ya se asoma",cameoText:"Fietje todavía no ocupa el gran escenario invernal. Pero es curioso y quizá aparezca de vez en cuando por los bordes.",peek:"Mostrar la sorpresa",hide:"Esconder a Fietje",cameoLabel:"Solo una visita rápida…",preview:"Vista previa privada de invierno",privacy:"Privacidad",legal:"Aviso legal" }
     };
     const libraryCopy = {
-      de: { navBooks:"Bücher",libraryEyebrow:"Unsere Buchwelt",libraryTitle:"Bereits veröffentlichte Bücher",libraryText:"Alle verfügbaren Bücher an einem Ort – jeweils mit Blick ins Buch, kostenlosem Malbild und direktem Amazon-Link.",libraryHint:"Die Auswahl folgt automatisch der gewählten Sprache.",bookPreview:"Blick ins Buch",freeSample:"Gratis-Malbild",amazon:"Bei Amazon ansehen",booksFound:"Bücher auf Deutsch" },
-      en: { navBooks:"Books",libraryEyebrow:"Our book world",libraryTitle:"Published books",libraryText:"Every available book in one place – with a book preview, free coloring page and direct Amazon link.",libraryHint:"The selection automatically follows your chosen language.",bookPreview:"Book preview",freeSample:"Free coloring page",amazon:"View on Amazon",booksFound:"books in English" },
-      es: { navBooks:"Libros",libraryEyebrow:"Nuestro mundo de libros",libraryTitle:"Libros publicados",libraryText:"Todos los libros disponibles en un solo lugar, con vista previa, dibujo gratis y enlace directo a Amazon.",libraryHint:"La selección cambia automáticamente con el idioma elegido.",bookPreview:"Vista previa",freeSample:"Dibujo gratis",amazon:"Ver en Amazon",booksFound:"libros en español" }
+      de: { navBooks:"Bücher",libraryEyebrow:"Unsere Buchwelt",libraryTitle:"Bereits veröffentlichte Bücher",libraryText:"Alle verfügbaren Bücher an einem Ort – jeweils mit Blick ins Buch, kostenlosem Malbild und direktem Amazon-Link.",libraryHint:"Wähle Buchsprache und Bestellland.",bookPreview:"Blick ins Buch",freeSample:"Gratis-Malbild",amazon:"Bei Amazon ansehen",booksFound:"Bücher auf Deutsch" },
+      en: { navBooks:"Books",libraryEyebrow:"Our book world",libraryTitle:"Published books",libraryText:"Every available book in one place – with a book preview, free coloring page and direct Amazon link.",libraryHint:"Choose a book language and delivery country.",bookPreview:"Book preview",freeSample:"Free coloring page",amazon:"View on Amazon",booksFound:"books in English" },
+      es: { navBooks:"Libros",libraryEyebrow:"Nuestro mundo de libros",libraryTitle:"Libros publicados",libraryText:"Todos los libros disponibles en un solo lugar, con vista previa, dibujo gratis y enlace directo a Amazon.",libraryHint:"Elige el idioma del libro y el país de entrega.",bookPreview:"Vista previa",freeSample:"Dibujo gratis",amazon:"Ver en Amazon",booksFound:"libros en español" }
     };
     const libraryBase = "https://juliecreates09-hash.github.io/cozy-book-world/";
     const publishedBooks = [
@@ -314,20 +316,22 @@
       {lang:"de",group:"Baustellenfahrzeuge",asin:"B0HKGY1N7C",title:"Mein erstes Malbuch – Große Baustellenfahrzeuge",cover:"covers/B0HKGY1N7C.webp",amazon:"https://www.amazon.de/dp/B0HKGY1N7C",sample:"baustellen_easy_de"},
       {lang:"en",group:"Construction Vehicles",asin:"B0HKGX7K4D",title:"My First Coloring Book: Big & Easy Construction Vehicles",cover:"covers/B0HKGX7K4D.webp",amazon:"https://www.amazon.com/dp/B0HKGX7K4D",sample:"baustellen_easy_en"}
     ];
+    window.CBWCatalog?.register(publishedBooks.map(book=>book.lang),()=>renderLibrary(activeLang));
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     function renderLibrary(lang) {
       const t = libraryCopy[lang];
       document.querySelectorAll("[data-library-copy]").forEach((el) => { const key = el.dataset.libraryCopy; if (t[key]) el.textContent = t[key]; });
-      const books = publishedBooks.filter((book) => book.lang === lang);
-      document.getElementById("library-count").textContent = `${books.length} ${t.booksFound}`;
+      const chosenBookLang = window.CBWCatalog?.selected(lang) || String(lang).toLowerCase();
+      const books = publishedBooks.filter((book) => chosenBookLang === "all" || book.lang === chosenBookLang);
+      document.getElementById("library-count").textContent = window.CBWCatalog?.count(books.length,lang) || (`${books.length} ${t.booksFound}`);
       document.getElementById("book-grid").innerHTML = books.map((book) => `
         <article class="book-card">
           <div class="book-cover"><img loading="lazy" src="${libraryBase}${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}"><span class="book-language">${book.lang.toUpperCase()}</span></div>
           <div class="book-body"><p class="book-group">${escapeHtml(book.group)}</p><h3>${escapeHtml(book.title)}</h3>
             <div class="book-actions">
               <a class="book-action" data-conversion="preview" data-book-id="${escapeHtml(book.asin)}" href="${book.ebook ? escapeHtml(book.amazon) : libraryBase + "samples/previews/" + escapeHtml(book.sample) + "_blick_ins_buch.pdf"}" target="_blank" rel="noopener">${book.ebook ? (lang === "de" ? "Leseprobe bei Amazon" : "Read sample on Amazon") : t.bookPreview}</a>
-              <a class="book-action sample" data-conversion="sample" data-book-id="${escapeHtml(book.asin)}" href="${libraryBase}samples/downloads/${escapeHtml(book.sample)}_ausmalbild_A4.pdf" target="_blank" rel="noopener">${book.ebook ? (lang === "de" ? "Gratis-Malbild zum Märchen" : "Free companion coloring page") : t.freeSample}</a>
-              <a class="book-action amazon" data-conversion="amazon" data-book-id="${escapeHtml(book.asin)}" href="${escapeHtml(book.amazon)}" target="_blank" rel="noopener noreferrer">${t.amazon}</a>
+              <a class="book-action sample" data-conversion="sample" data-book-id="${escapeHtml(book.asin)}" href="${libraryBase}samples/downloads/${escapeHtml(book.sample)}_ausmalbild_A4.pdf" target="_blank" rel="noopener">${book.ebook ? ({de:"Gratis-Malbild zum Märchen",en:"Free companion coloring page",es:"Dibujo complementario gratis"}[lang]) : t.freeSample}</a>
+              <a class="book-action amazon" data-conversion="amazon" data-market-format="${book.ebook ? 'ebook' : 'print'}" data-book-id="${escapeHtml(book.asin)}" href="${escapeHtml(book.amazon)}" target="_blank" rel="noopener noreferrer">${t.amazon}</a>
             </div>
           </div>
         </article>`).join("");
@@ -382,6 +386,7 @@
   <script src="assets/fietje-winter.js" defer></script>
   <script>window.COZY_CONVERSION_ENDPOINT = "https://cozy-book-tracking.julie-creates09.workers.dev/event";</script>
   <script src="https://juliecreates09-hash.github.io/cozy-book-world/conversion-tracking/client.js" defer></script>
+
 </body>
 </html>
 
